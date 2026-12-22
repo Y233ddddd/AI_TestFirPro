@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="googlebot" content="noindex, nofollow">
+  <title>AI_learning · 作品集</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div>
+        <h1>AI_learning</h1>
+        <p class="subtitle">AI 练手作品集</p>
+      </div>
+      <span id="count" class="count"></span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav id="filters" class="filters" aria-label="按状态筛选"></nav>
+    <section id="wall" class="wall" aria-label="项目列表"></section>
+    <p id="empty" class="empty hidden">暂无公开展示的项目。</p>
+  </main>
+
+  <dialog id="detail" class="detail" aria-labelledby="detail-title">
+    <div class="detail-head">
+      <span id="detail-status" class="status"></span>
+      <button type="button" id="detail-close" class="close">关闭</button>
+    </div>
+    <div id="detail-body" class="detail-body"></div>
+  </dialog>
+
+  <script id="project-data" type="application/json">__PROJECT_DATA__</script>
+  <script src="app.js"></script>
+</body>
+</html>

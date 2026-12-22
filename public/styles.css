@@ -33,8 +33,12 @@ body {
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand h1 { font-size: 18px; margin: 0; letter-spacing: .02em; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-.tag, .hint { color: var(--muted); font-size: 12px; }
-.tag { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.tag { color: var(--muted); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.export-msg { color: var(--ok); font-size: 12px; }
+.export-msg.error { color: var(--danger); }
+.export-btn { flex: none; padding: 8px 14px; font-size: 13px; }
+.export-btn:disabled { opacity: .6; cursor: wait; }
 
 .layout {
   display: grid;
@@ -127,6 +131,6 @@ button {
 
 @media (max-width: 780px) {
   .layout { grid-template-columns: 1fr; margin-top: 18px; padding: 0 16px; }
-  .topbar { padding: 14px 16px; }
-  .hint { display: none; }
+  .topbar { padding: 14px 16px; flex-wrap: wrap; }
+  .export-msg { display: none; }
 }

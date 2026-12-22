@@ -11,6 +11,8 @@ const coverPreview = document.getElementById('cover-preview');
 const coverImg = document.getElementById('cover-img');
 const coverClear = document.getElementById('cover-clear');
 const coverFile = document.getElementById('f-cover-file');
+const exportBtn = document.getElementById('export-btn');
+const exportMsg = document.getElementById('export-msg');
 const fields = {
   name: document.getElementById('f-name'),
   status: document.getElementById('f-status'),
@@ -178,6 +180,21 @@ form.addEventListener('submit', async (e) => {
 cancelBtn.addEventListener('click', () => {
   resetForm();
   setMsg('');
+});
+
+exportBtn.addEventListener('click', async () => {
+  exportBtn.disabled = true;
+  exportMsg.classList.remove('error');
+  exportMsg.textContent = '正在导出…';
+  try {
+    const data = await api('/api/export', { method: 'POST' });
+    exportMsg.textContent = `已导出 ${data.count} 个公开项目、${data.covers} 张封面到 ${data.dir}/`;
+  } catch (err) {
+    exportMsg.textContent = err.message;
+    exportMsg.classList.add('error');
+  } finally {
+    exportBtn.disabled = false;
+  }
 });
 
 listEl.addEventListener('click', async (e) => {

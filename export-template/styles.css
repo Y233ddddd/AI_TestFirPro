@@ -1,0 +1,151 @@
+:root {
+  --bg: #0e1014;
+  --panel: #161920;
+  --panel-2: #1d212a;
+  --line: #2a2f3a;
+  --text: #eef1f6;
+  --muted: #9aa3b2;
+  --accent: #7c8cff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+.topbar { border-bottom: 1px solid var(--line); background: var(--panel); }
+.topbar-inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 32px;
+  padding-bottom: 28px;
+}
+h1 { font-size: 24px; line-height: 1.2; margin: 0; letter-spacing: .01em; }
+.subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 20px; }
+.filter {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter:hover { color: var(--text); }
+.filter[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  padding-bottom: 64px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.card:hover { border-color: var(--accent); }
+.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--panel-2);
+}
+.card-cover.placeholder { border-bottom: 1px solid var(--line); }
+.card-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px 20px; flex: 1; }
+.status { font-size: 13px; color: var(--accent); }
+.card-title { font-size: 17px; line-height: 1.35; font-weight: 600; margin: 0; }
+.card-summary { margin: 0; color: var(--muted); }
+.card-stack { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.card-hint { margin: auto 0 0; padding-top: 10px; font-size: 13px; color: var(--accent); }
+.empty { color: var(--muted); text-align: center; padding: 64px 12px; }
+.hidden { display: none; }
+
+.detail {
+  width: min(680px, calc(100% - 32px));
+  max-height: calc(100% - 48px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  overflow: auto;
+}
+.detail::backdrop { background: rgba(6, 8, 12, .78); }
+.detail-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.close {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--muted);
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.close:hover { color: var(--text); }
+.detail-body { padding: 22px 24px 28px; }
+.detail-body h2 { font-size: 17px; margin: 8px 0 12px; line-height: 1.35; }
+.detail-cover {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--panel-2);
+  margin-bottom: 18px;
+}
+.detail-summary { margin: 0 0 16px; }
+.detail-row { margin: 10px 0; font-size: 13px; color: var(--muted); }
+.detail-row a { color: var(--accent); word-break: break-all; }
+.detail-notes {
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .topbar-inner { padding-top: 24px; padding-bottom: 20px; }
+  .filters { margin: 20px 0 16px; }
+  .wall { grid-template-columns: 1fr; gap: 14px; }
+  .detail-body { padding: 18px 16px 24px; }
+}

@@ -4,13 +4,18 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { exportStaticSite } = require('./export');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const DATA_DIR = path.join(ROOT, 'data');
+const DATA_DIR = process.env.AI_LEARNING_DATA_DIR
+  ? path.resolve(process.env.AI_LEARNING_DATA_DIR) : path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'projects.json');
-const UPLOAD_DIR = path.join(ROOT, 'uploads');
-const PORT = Number(process.env.PORT) || 3000;
+const UPLOAD_DIR = process.env.AI_LEARNING_UPLOAD_DIR
+  ? path.resolve(process.env.AI_LEARNING_UPLOAD_DIR) : path.join(ROOT, 'uploads');
+const EXPORT_DIR = process.env.AI_LEARNING_EXPORT_DIR
+  ? path.resolve(process.env.AI_LEARNING_EXPORT_DIR) : path.join(ROOT, 'dist');
+const PORT = process.env.PORT === undefined ? 3000 : Number(process.env.PORT);
 const MAX_BODY = 1024 * 1024;
 const MAX_IMAGE = 5 * 1024 * 1024;
 const STATUSES = ['构思', '进行中', '已完成'];
@@ -208,6 +213,17 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
+    if (req.method === 'POST' && pathname === '/api/export') {
+      const projects = await readProjects();
+      const result = await exportStaticSite({
+        projects,
+        exportDir: EXPORT_DIR,
+        uploadDir: UPLOAD_DIR,
+        rootDir: ROOT
+      });
+      return sendJson(res, 200, result);
+    }
+
     if (req.method === 'POST' && pathname === '/api/uploads') {
       const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
       const spec = IMAGE_TYPES[type];
@@ -295,5 +311,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`AI_learning 后台已启动：http://127.0.0.1:${PORT}`);
+  console.log(`AI_learning 后台已启动：http://127.0.0.1:${server.address().port}`);
 });
