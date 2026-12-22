@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI_learning · 后台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>AI_learning</h1>
+      <span class="tag">本地后台</span>
+    </div>
+    <span class="hint">数据保存在 data/projects.json</span>
+  </header>
+
+  <main class="layout">
+    <section class="panel form-panel">
+      <h2 id="form-title">新增项目</h2>
+      <form id="project-form" autocomplete="off">
+        <label>项目名 <span class="req">*</span>
+          <input id="f-name" name="name" maxlength="120" required placeholder="例如：本地 RAG 问答助手">
+        </label>
+        <label>状态 <span class="req">*</span>
+          <select id="f-status" name="status" required>
+            <option value="构思">构思</option>
+            <option value="进行中">进行中</option>
+            <option value="已完成">已完成</option>
+          </select>
+        </label>
+        <label>一句话简介 <span class="req">*</span>
+          <textarea id="f-summary" name="summary" rows="3" maxlength="500" required placeholder="这个项目做了什么、解决什么问题"></textarea>
+        </label>
+        <label class="check">
+          <input id="f-public" type="checkbox">
+          <span>公开展示（导出时包含此项目）</span>
+        </label>
+        <div class="actions">
+          <button type="submit" class="primary" id="submit-btn">保存项目</button>
+          <button type="button" class="ghost hidden" id="cancel-btn">取消编辑</button>
+        </div>
+        <p class="msg" id="form-msg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel list-panel">
+      <div class="list-head">
+        <h2>项目列表</h2>
+        <span id="count" class="count">0</span>
+      </div>
+      <div id="project-list" class="list"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

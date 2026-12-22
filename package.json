@@ -1,0 +1,12 @@
+{
+  "name": "ai-learning",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 练手作品记录与静态作品集导出工具",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
