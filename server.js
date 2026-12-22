@@ -16,7 +16,7 @@ const UPLOAD_DIR = process.env.AI_LEARNING_UPLOAD_DIR
 const EXPORT_DIR = process.env.AI_LEARNING_EXPORT_DIR
   ? path.resolve(process.env.AI_LEARNING_EXPORT_DIR) : path.join(ROOT, 'dist');
 const PORT = process.env.PORT === undefined ? 3000 : Number(process.env.PORT);
-const MAX_BODY = 1024 * 1024;
+const MAX_BODY = 5 * 1024 * 1024;
 const MAX_IMAGE = 5 * 1024 * 1024;
 const STATUSES = ['构思', '进行中', '已完成'];
 const OPTIONAL_TEXT = ['stack', 'completedAt', 'notes'];
@@ -139,6 +139,29 @@ function validateProject(input, base = {}) {
   return project;
 }
 
+function validateBackup(input) {
+  if (!Array.isArray(input)) return null;
+  const now = new Date().toISOString();
+  const seen = new Set();
+  const result = [];
+  for (const raw of input) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+    if (!id || id.length > 120 || seen.has(id)) return null;
+    seen.add(id);
+    const validTime = (v) => typeof v === 'string' && !Number.isNaN(Date.parse(v));
+    const base = {
+      id,
+      createdAt: validTime(raw.createdAt) ? raw.createdAt : now,
+      updatedAt: validTime(raw.updatedAt) ? raw.updatedAt : now
+    };
+    const project = validateProject(raw, base);
+    if (!project) return null;
+    result.push(project);
+  }
+  return result;
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -211,6 +234,27 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && pathname === '/api/health') {
       return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === 'GET' && pathname === '/api/backup') {
+      const projects = await readProjects();
+      const body = JSON.stringify(projects, null, 2) + '\n';
+      const date = new Date().toISOString().slice(0, 10);
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Disposition': `attachment; filename="ai-learning-backup-${date}.json"`,
+        'Content-Length': Buffer.byteLength(body),
+        'Cache-Control': 'no-store'
+      });
+      return res.end(body);
+    }
+
+    if (req.method === 'POST' && pathname === '/api/restore') {
+      const body = await readBody(req);
+      const projects = validateBackup(body);
+      if (!projects) return sendJson(res, 400, { error: '备份文件格式无效，未改动现有数据' });
+      await writeProjects(projects);
+      return sendJson(res, 200, { count: projects.length });
     }
 
     if (req.method === 'POST' && pathname === '/api/export') {

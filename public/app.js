@@ -12,7 +12,10 @@ const coverImg = document.getElementById('cover-img');
 const coverClear = document.getElementById('cover-clear');
 const coverFile = document.getElementById('f-cover-file');
 const exportBtn = document.getElementById('export-btn');
-const exportMsg = document.getElementById('export-msg');
+const topMsg = document.getElementById('top-msg');
+const backupBtn = document.getElementById('backup-btn');
+const restoreBtn = document.getElementById('restore-btn');
+const restoreFile = document.getElementById('restore-file');
 const fields = {
   name: document.getElementById('f-name'),
   status: document.getElementById('f-status'),
@@ -182,16 +185,62 @@ cancelBtn.addEventListener('click', () => {
   setMsg('');
 });
 
+function setTopMsg(text, isError = false) {
+  topMsg.textContent = text;
+  topMsg.classList.toggle('error', isError);
+}
+
+backupBtn.addEventListener('click', async () => {
+  try {
+    const res = await fetch('/api/backup');
+    if (!res.ok) throw new Error('下载备份失败');
+    const blob = await res.blob();
+    const match = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = match ? match[1] : 'ai-learning-backup.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTopMsg('备份已下载');
+  } catch (err) {
+    setTopMsg(err.message, true);
+  }
+});
+
+restoreBtn.addEventListener('click', () => restoreFile.click());
+
+restoreFile.addEventListener('change', async () => {
+  const file = restoreFile.files && restoreFile.files[0];
+  restoreFile.value = '';
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) return setTopMsg('备份文件不能超过 5MB', true);
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch {
+    return setTopMsg('不是有效的 JSON 文件', true);
+  }
+  const count = Array.isArray(data) ? data.length : 0;
+  if (!window.confirm(`将用备份中的 ${count} 个项目替换现有全部数据，确定恢复？`)) return;
+  try {
+    await api('/api/restore', { method: 'POST', body: JSON.stringify(data) });
+    setTopMsg(`已恢复 ${count} 个项目`);
+    if (editingId) resetForm();
+    await load();
+  } catch (err) {
+    setTopMsg(err.message, true);
+  }
+});
+
 exportBtn.addEventListener('click', async () => {
   exportBtn.disabled = true;
-  exportMsg.classList.remove('error');
-  exportMsg.textContent = '正在导出…';
+  setTopMsg('正在导出…');
   try {
     const data = await api('/api/export', { method: 'POST' });
-    exportMsg.textContent = `已导出 ${data.count} 个公开项目、${data.covers} 张封面到 ${data.dir}/`;
+    setTopMsg(`已导出 ${data.count} 个公开项目、${data.covers} 张封面到 ${data.dir}/`);
   } catch (err) {
-    exportMsg.textContent = err.message;
-    exportMsg.classList.add('error');
+    setTopMsg(err.message, true);
   } finally {
     exportBtn.disabled = false;
   }

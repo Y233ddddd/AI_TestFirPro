@@ -5,7 +5,7 @@
   "description": "AI 练手作品记录与静态作品集导出工具",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test test/*.test.js"
   },
   "engines": {
     "node": ">=18"

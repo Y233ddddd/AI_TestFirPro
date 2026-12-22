@@ -15,7 +15,10 @@
       <span class="tag">本地后台</span>
     </div>
     <div class="topbar-right">
-      <span id="export-msg" class="export-msg" role="status"></span>
+      <span id="top-msg" class="top-msg" role="status"></span>
+      <button type="button" id="backup-btn" class="ghost top-btn">下载备份</button>
+      <button type="button" id="restore-btn" class="ghost top-btn">恢复备份</button>
+      <input type="file" id="restore-file" accept="application/json,.json" class="hidden">
       <button type="button" id="export-btn" class="primary export-btn">一键导出静态公开页</button>
     </div>
   </header>
