@@ -62,7 +62,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
 .req { color: var(--accent); }
 
-input[type="text"], input:not([type]), select, textarea {
+input[type="text"], input[type="date"], input:not([type]), select, textarea {
   width: 100%;
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -74,6 +74,7 @@ input[type="text"], input:not([type]), select, textarea {
 }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 textarea { resize: vertical; }
+input[type="date"] { color-scheme: dark; }
 
 label.check { flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
 label.check input { accent-color: var(--accent); width: 16px; height: 16px; }
