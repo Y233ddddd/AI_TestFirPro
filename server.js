@@ -9,11 +9,20 @@ const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const DATA_DIR = path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'projects.json');
+const UPLOAD_DIR = path.join(ROOT, 'uploads');
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_BODY = 1024 * 1024;
+const MAX_IMAGE = 5 * 1024 * 1024;
 const STATUSES = ['构思', '进行中', '已完成'];
-const OPTIONAL_TEXT = ['cover', 'stack', 'completedAt', 'notes'];
+const OPTIONAL_TEXT = ['stack', 'completedAt', 'notes'];
 const TEXT_LIMIT = 4000;
+const COVER_RE = /^\/uploads\/[a-f0-9-]+\.(png|jpg|webp)$/;
+const UPLOAD_FILE_RE = /^[a-f0-9-]+\.(png|jpg|webp)$/;
+const IMAGE_TYPES = {
+  'image/png': { ext: 'png', magic: (b) => b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
+  'image/jpeg': { ext: 'jpg', magic: (b) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  'image/webp': { ext: 'webp', magic: (b) => b.length >= 12 && b.subarray(0, 4).toString('ascii') === 'RIFF' && b.subarray(8, 12).toString('ascii') === 'WEBP' }
+};
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -93,6 +102,14 @@ function validateProject(input, base = {}) {
     }
   }
 
+  if (input.cover !== undefined) {
+    const cover = cleanText(input.cover, 120);
+    if (cover === null || (cover && !COVER_RE.test(cover))) return null;
+    project.cover = cover;
+  } else if (base.cover !== undefined) {
+    project.cover = base.cover;
+  }
+
   if (input.links !== undefined) {
     if (!Array.isArray(input.links)) return null;
     const links = [];
@@ -142,6 +159,24 @@ function readBody(req) {
   });
 }
 
+function readRaw(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(Object.assign(new Error('文件过大'), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
 async function serveStatic(req, res, pathname) {
   const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const full = path.resolve(PUBLIC_DIR, rel);
@@ -171,6 +206,37 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && pathname === '/api/health') {
       return sendJson(res, 200, { ok: true });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/uploads') {
+      const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      const spec = IMAGE_TYPES[type];
+      if (!spec) return sendJson(res, 400, { error: '仅支持 PNG / JPEG / WebP 图片' });
+      const buf = await readRaw(req, MAX_IMAGE);
+      if (!buf.length || !spec.magic(buf)) return sendJson(res, 400, { error: '图片内容无效' });
+      await fs.mkdir(UPLOAD_DIR, { recursive: true });
+      const filename = `${crypto.randomUUID()}.${spec.ext}`;
+      await fs.writeFile(path.join(UPLOAD_DIR, filename), buf);
+      return sendJson(res, 201, { url: `/uploads/${filename}` });
+    }
+
+    const uploadMatch = /^\/uploads\/([^/]+)$/.exec(pathname);
+    if (uploadMatch && (req.method === 'GET' || req.method === 'HEAD')) {
+      const filename = uploadMatch[1];
+      if (!UPLOAD_FILE_RE.test(filename)) return sendJson(res, 403, { error: '禁止访问' });
+      try {
+        const data = await fs.readFile(path.join(UPLOAD_DIR, filename));
+        const ext = path.extname(filename).toLowerCase();
+        res.writeHead(200, {
+          'Content-Type': MIME[ext],
+          'Content-Length': data.length,
+          'Cache-Control': 'public, max-age=31536000, immutable'
+        });
+        return res.end(data);
+      } catch (err) {
+        if (err.code === 'ENOENT') return sendJson(res, 404, { error: '未找到' });
+        throw err;
+      }
     }
 
     if (pathname === '/api/projects') {
